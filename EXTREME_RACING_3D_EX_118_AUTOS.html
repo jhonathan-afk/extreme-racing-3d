@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>EXTREME RACING 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#080d16;color:white;font-family:Arial,sans-serif}
+button{background:#ed3838;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin:5px}
+button:hover{filter:brightness(1.2)}
+#startButton{background:linear-gradient(135deg,var(--admin-primary,#ff4057),#b91635)}
+#coopButton{background:linear-gradient(135deg,var(--admin-accent,#00a8b8),#006c91)}
+button:disabled{background:#555;cursor:not-allowed}
+#menu,#garageWindow{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#02050bee;overflow:auto}
+#garageWindow{display:none;z-index:12}
+.panel{width:min(900px,94vw);max-height:94vh;overflow:auto;background:#101a2a;border:1px solid #ffffff33;border-radius:18px;padding:22px;text-align:center}
+h1{color:#ff4242;font-size:clamp(27px,5vw,48px);margin:5px}
+h2{color:#ffd34d}
+#startButton{background:#e93636}
+#openGarageButton{background:#147de0}
+#closeGarageButton{background:#555}
+#musicButton{background:#783bd4}
+.musicUpload{margin:14px auto;padding:12px;max-width:430px;background:#1c2a40;border:1px solid #ffffff22;border-radius:10px}
+.musicUpload input{max-width:100%;margin-top:8px}
+#musicFileName{font-size:13px;color:#cbd5e1;margin:8px 0 0}
+#adminWindow{display:none;position:absolute;inset:0;z-index:80;align-items:center;justify-content:center;background:#02050bf2;overflow:auto}
+#adminWindow .panel{width:min(1050px,96vw);text-align:left}
+.adminGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.adminCard{background:#0b1930;border:1px solid #00d9ff55;border-radius:12px;padding:14px}
+.adminCard label{display:block;font-size:13px;color:#bcd4e9;margin:8px 0 4px}
+.adminCard input,.adminCard select{width:100%;padding:9px;border-radius:7px;border:1px solid #56718c;background:#07101f;color:white}
+.adminActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#garage,#exGarage{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:15px 0}
+#exSection{margin-top:24px;padding:14px;border:1px solid #ffad4266;border-radius:16px;background:linear-gradient(135deg,#271b16aa,#111b2aaa)}
+#exSection h2{color:#ffbd59;text-shadow:0 0 14px #ff8a26}
+#exGarage .carOption{border:1px solid #ffad42;background:linear-gradient(145deg,#352319,#151d2b);box-shadow:0 0 16px #ff9d3028}
+.carOption{background:linear-gradient(145deg,#21334b,#111b2a);border:1px solid #ffffff2c;border-radius:14px;padding:12px;position:relative;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.carOption:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#00c8ff,#8a5cff,#ff4057)}
+.carOption:hover{transform:translateY(-3px);border-color:#00c8ff;box-shadow:0 8px 22px #0008}
+.carOption.selected{border:2px solid #ffca28;box-shadow:0 0 18px #ffca2855}
+.carOption b{display:block;color:#f7fbff;letter-spacing:.4px}
+.carOption p{margin:6px 0;color:#c8d7e8;font-size:13px}
+.rankTag{background:#263a55;color:#fff;border:1px solid #ffffff22}
+#exGarage .rankTag{background:#663716;color:#ffd28c;border-color:#ffad42}
+.carOption{background:#1c2a40;border:1px solid #ffffff22;border-radius:10px;padding:12px;position:relative}
+.carOption.selected{border:2px solid #ffca28}
+.carOption button{width:100%;margin:5px 0 0;padding:8px}
+#colorPicker{width:55px;height:35px;vertical-align:middle;border:0;background:none;cursor:pointer}
+#message{color:#ffd34d;min-height:22px}
+#hud{position:absolute;top:12px;left:12px;display:none;gap:10px;flex-wrap:wrap;z-index:5}
+.stat{background:#101c2ddd;padding:10px 15px;border:1px solid #ffffff33;border-radius:9px}
+#nitroBox{width:130px;height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:5px}
+#nitroBar{height:100%;width:100%;background:#00d9ff}
+#controls{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;color:white;background:#101c2dcc;padding:8px 14px;border-radius:8px;font-size:13px;white-space:nowrap}
+@media(max-width:600px){#controls{font-size:10px;white-space:normal;width:95%;text-align:center}}
+#introScreen{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#203d60,#02050b 70%)}
+#introScreen .panel{max-width:720px;background:#091323ef;border:1px solid #4e789e;box-shadow:0 0 50px #00aaff33}
+#introScreen h1{font-size:clamp(35px,7vw,70px);text-shadow:0 0 22px #ff3333}
+#volumeControl{margin:12px auto;padding:10px;background:#1c2a40;border-radius:10px;max-width:430px}
+#volumeSlider{width:75%;vertical-align:middle}
+.carIcon{height:62px;display:flex;align-items:center;justify-content:center}
+.carIcon svg{width:115px;height:58px}
+.rankTag{display:inline-block;padding:3px 9px;border-radius:20px;background:#263a55;color:#fff;font-size:12px;font-weight:bold}
+#previewOverlay{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#02050bf2}
+#previewPanel{width:min(760px,94vw);padding:18px;background:#101a2a;border:1px solid #ffffff44;border-radius:18px;text-align:center}
+#previewCanvas{width:100%;height:300px;display:block;background:linear-gradient(#152e4b,#080d16);border-radius:12px}
+#worldWindow{display:none;position:absolute;inset:0;z-index:35;align-items:center;justify-content:center;background:#02050bf2;overflow:auto}
+#worldList{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.worldOption{background:#1c2a40;padding:14px;border-radius:12px;border:1px solid #ffffff33}
+.worldOption.locked{opacity:.5}
+#upgradeInfo{color:#b8d7ff;min-height:20px}
+
+/* REDISEÑO EXTREME RACING */
+:root{--cyan:#00e5ff;--red:#ff4057;--gold:#ffd45a;--panel:#071426ee}
+body{background:#050914;color:#f4f8ff;font-family:Inter,Arial,sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
+canvas{display:block;touch-action:none}
+button{background:linear-gradient(135deg,#ff4057,#b91635);border:1px solid #ff8b9a66;border-radius:12px;padding:12px 17px;box-shadow:0 5px 18px #0006;transition:transform .15s,filter .15s}
+button:active{transform:scale(.97)}
+.panel{background:linear-gradient(145deg,#101e35f5,#07101ff5);border:1px solid #00d9ff55;box-shadow:0 18px 60px #0009,0 0 35px #00d9ff12}
+h1{letter-spacing:1.5px;text-shadow:0 0 18px #ff405755}
+h2{color:var(--cyan)}
+#hud{right:12px;left:12px;top:10px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.stat{background:#071426dc;border:1px solid #4ceaff55;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0006;font-size:13px}
+#nitroBox{background:#172b42;border:1px solid #ffffff22}
+#nitroBar{background:linear-gradient(90deg,#00aaff,#00ffe1);box-shadow:0 0 12px #00d9ff}
+#controls{bottom:10px;background:#061326df;border:1px solid #00d9ff55;backdrop-filter:blur(8px)}
+#coopButton{background:linear-gradient(135deg,#00a8b8,#006c91)}
+#timeTrialButton{background:linear-gradient(135deg,#a23bdb,#5721a5)}
+#pauseButton{position:absolute;right:12px;top:78px;z-index:8;display:none;background:#101e35dd;border:1px solid #00e5ff77}
+#pauseOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#020713d9;backdrop-filter:blur(8px)}
+#pauseOverlay .panel{max-width:420px}
+#touchControls{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;z-index:8;display:none;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;gap:8px}
+.touchCluster{display:flex;gap:8px;pointer-events:auto;touch-action:none}
+.touchCluster.p1{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:7px}
+.touchCluster.p1 [data-key="a"]{grid-column:1;grid-row:1}
+.touchCluster.p1 [data-key="d"]{grid-column:2;grid-row:1}
+.touchCluster.p1 [data-key="w"]{grid-column:1;grid-row:2}
+.touchCluster.p1 [data-key="s"]{grid-column:2;grid-row:2}
+.touchCluster.p1 [data-key="space"]{grid-column:3;grid-row:2}
+.touchCluster.p2{display:flex;gap:7px}
+.touchCluster button{width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;font-size:20px;font-weight:800;background:#071a2def;border:1px solid #00e5ffcc;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 14px #0009}
+#touchControls .p2 button{border-color:#ffca5b;background:#34200def}
+.touchCluster button:active{transform:scale(.94);filter:brightness(1.3)}
+#modeLabel{color:#8ff5ff;font-weight:bold}
+#livesLabel{color:#ffb4be}
+#mobileHint{font-size:12px;color:#b9c8da}
+@media(max-width:700px), (pointer:coarse){
+ .panel{padding:14px;width:96vw;max-height:calc(100dvh - 16px);overflow:auto}
+ .panel button{min-height:44px;font-size:13px;padding:11px 13px}
+ #hud{gap:4px;top:max(7px,env(safe-area-inset-top));left:7px;right:66px;justify-content:flex-start;max-width:calc(100% - 78px)}
+ .stat{padding:6px 8px;font-size:10px;border-radius:8px}
+ #nitroBox{width:76px;height:8px}
+ #touchControls{bottom:max(10px,env(safe-area-inset-bottom))}
+ #controls{display:none}
+ #pauseButton{top:max(8px,env(safe-area-inset-top));right:7px;padding:10px 12px;min-height:42px}
+ #volumeControl{max-width:100%}
+ #mobileHint{bottom:128px!important;font-size:10px}
+ #adminWindow .panel{width:98vw}
+ .adminGrid{grid-template-columns:1fr}
+ .adminActions button{flex:1 1 140px}
+ input,select{font-size:16px!important;min-height:42px}
+ #previewCanvas{height:220px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #touchControls{bottom:max(5px,env(safe-area-inset-bottom));padding:0 8px}
+ .touchCluster.p1{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px}
+ .touchCluster button{width:44px;height:44px;min-width:44px;font-size:17px}
+ .touchCluster.p2{gap:5px}
+ #hud{top:4px;left:6px;right:62px;gap:3px}
+ .stat{font-size:9px;padding:4px 6px}
+ #pauseButton{top:4px;right:5px;min-height:36px;padding:7px 9px}
+ #controls{display:none}
+ #mobileHint{bottom:100px!important}
+}
+
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="stat">Velocidad: <b id="speed">0</b> km/h</div>
+  <div class="stat">Distancia: <b id="distance">0</b> m</div>
+  <div class="stat">Puntos: <b id="score">0</b></div>
+  <div class="stat">Créditos: <b id="creditsHud">0</b></div>
+  <div class="stat">Nitro<div id="nitroBox"><div id="nitroBar"></div></div></div>
+  <div class="stat"><span id="modeLabel">SOLO</span> · <span id="livesLabel">♥ 3</span></div>
+  <div class="stat">Tiempo: <b id="timerDisplay">∞</b></div>
+</div>
+<button id="pauseButton">Ⅱ PAUSA</button>
+<div id="touchControls">
+  <div class="touchCluster p1">
+    <button data-key="a">◀</button><button data-key="d">▶</button>
+    <button data-key="w">▲</button><button data-key="s">▼</button><button data-key="space">⚡</button>
+  </div>
+  <div class="touchCluster p2">
+    <button data-key="arrowleft">◀</button><button data-key="arrowright">▶</button>
+  </div>
+</div>
+<div id="pauseOverlay">
+  <div class="panel">
+    <h1>PAUSA</h1><p>La carrera está detenida.</p>
+    <button id="resumeButton">CONTINUAR</button>
+    <button id="quitButton">SALIR AL MENÚ</button>
+  </div>
+</div>
+
+<div id="introScreen">
+  <div class="panel">
+    <h1>EXTREME RACING 3D</h1>
+    <h2>ELIGE TU CAMINO. DOMINA LA CARRETERA.</h2>
+    <p>118 vehículos · 6 clases · mundos desbloqueables · mejoras</p>
+    <button id="enterGameButton">ENTRAR AL JUEGO</button>
+  </div>
+</div>
+
+<div id="previewOverlay">
+  <div id="previewPanel">
+    <h1>VISTA DEL VEHÍCULO</h1>
+    <canvas id="previewCanvas"></canvas>
+    <h2 id="previewName"></h2>
+    <p id="previewStats"></p>
+    <button id="closePreview">VOLVER AL GARAJE</button>
+  </div>
+</div>
+
+<div id="worldWindow">
+  <div class="panel">
+    <h1>MUNDOS</h1>
+    <p>Desbloquea nuevos circuitos avanzando en tus carreras.</p>
+    <div id="worldList"></div>
+    <button id="closeWorldWindow">VOLVER</button>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="panel">
+    <img id="menuLogo" class="assetPreview" alt="Logo del juego" style="max-height:125px"><h1 id="menuTitle">EXTREME RACING 3D</h1>
+    <p id="menuDescription">¡Prepárate para la carrera!</p>
+    <button id="startButton">¡COMENZAR CARRERA!</button>
+    <button id="coopButton">🤝 MODO COOPERATIVO · 2 JUGADORES</button>
+    <button id="timeTrialButton">⏱ CONTRARRELOJ · 90 SEGUNDOS</button>
+    <button id="openGarageButton">ENTRAR AL GARAJE</button>
+    <button id="openWorldButton">🌍 MUNDOS</button>
+    <button id="openAdminButton" style="background:linear-gradient(135deg,#6b4cff,#302080)">🛠 MODO CREADOR / ADMIN</button>
+    <button id="musicButton">🔊 Música: ACTIVADA</button>
+    <div id="volumeControl">🔊 Volumen <input id="volumeSlider" type="range" min="0" max="100" value="65"><span id="volumeValue">65%</span></div>
+    <div class="musicUpload">
+      <label for="musicFile"><b>🎵 Usa tu propia música:</b></label><br>
+      <input type="file" id="musicFile" accept="audio/*">
+      <p id="musicFileName">No has seleccionado ninguna canción.</p>
+    </div>
+    <p id="message"></p>
+    <p>Récord: <b id="recordDisplay">0</b></p>
+  </div>
+</div>
+
+<div id="garageWindow">
+  <div class="panel">
+    <h1>MI GARAJE</h1>
+    <h2>Créditos: <span id="garageCredits">0</span></h2>
+    <p id="upgradeInfo">Selecciona un vehículo para ver sus mejoras.</p>
+    <h2>COLECCIÓN PRINCIPAL</h2>
+    <div id="garage"></div>
+    <section id="exSection"><h2>⚡ CLASE EX · HYPERCARS EXTREMOS</h2><p>Vehículos especiales de velocidad extrema.</p><div id="exGarage"></div></section>
+    <p>Personaliza el color de tu vehículo:</p>
+    <input type="color" id="colorPicker" value="#e32636">
+    <br>
+    <button id="closeGarageButton">VOLVER AL MENÚ</button>
+  </div>
+</div>
+
+<div id="adminWindow">
+  <div class="panel">
+    <h1>🛠 MODO CREADOR · ADMIN PANEL</h1>
+    <p>Control total de la configuración, vehículos, economía y apariencia. Los cambios se guardan en este dispositivo.</p>
+    <div class="adminGrid">
+      <section class="adminCard">
+        <h2>Inicio y menú</h2>
+        <label>Nombre del juego</label><input id="adminGameTitle" maxlength="40">
+        <label>Frase de inicio</label><input id="adminGameDescription" maxlength="100">
+        <label>Texto botón carrera</label><input id="adminSoloText" maxlength="45">
+        <label>Texto botón cooperativo</label><input id="adminCoopText" maxlength="55">
+        <label>Texto botón contrarreloj</label><input id="adminTimeText" maxlength="55">
+        <label>Color principal</label><input id="adminPrimaryColor" type="color" value="#ff4057">
+        <label>Color secundario / neón</label><input id="adminAccentColor" type="color" value="#00e5ff">
+      </section>
+      <section class="adminCard">
+        <h2>Vehículos</h2>
+        <label>Selecciona un vehículo (118)</label><select id="adminCarSelect"></select>
+        <label>Nombre</label><input id="adminCarName" maxlength="45">
+        <label>Color</label><input id="adminCarColor" type="color">
+        <label>Precio en créditos</label><input id="adminCarPrice" type="number" min="0" max="99999999">
+        <label>Velocidad base (km/h)</label><input id="adminCarSpeed" type="number" min="50" max="1200">
+        <label>Clase</label><select id="adminCarRank"><option>F</option><option>A</option><option>S</option><option>SS</option><option>SSS</option><option>EX</option></select>
+        <div class="adminActions"><button id="adminApplyCar">APLICAR AL VEHÍCULO</button></div>
+      </section>
+      <section class="adminCard">
+        <h2>Economía y progreso</h2>
+        <label>Créditos disponibles</label><input id="adminCredits" type="number" min="0" max="999999999">
+        <label>Récord</label><input id="adminRecord" type="number" min="0" max="999999999">
+        <div class="adminActions"><button id="adminGiveAll">DESBLOQUEAR TODOS LOS AUTOS</button><button id="adminMaxUpgrades">MAXIMIZAR MEJORAS</button><button id="adminAllWorlds">DESBLOQUEAR MUNDOS</button></div>
+      </section>
+      <section class="adminCard">
+        <h2>Iconos y controles del menú</h2>
+        <label>Icono carrera</label><input id="adminSoloIcon" maxlength="8" value="🏁">
+        <label>Icono cooperativo</label><input id="adminCoopIcon" maxlength="8" value="🤝">
+        <label>Icono contrarreloj</label><input id="adminTimeIcon" maxlength="8" value="⏱">
+        <label>Icono garaje</label><input id="adminGarageIcon" maxlength="8" value="🚗">
+        <label>Icono mundos</label><input id="adminWorldIcon" maxlength="8" value="🌍">
+        <label>Icono creador</label><input id="adminAdminIcon" maxlength="8" value="🛠">
+      </section>
+      <section class="adminCard">
+        <h2>📦 Importar contenido propio</h2>
+        <label>Modelo 3D del auto seleccionado (.GLB)</label>
+        <input class="assetInput" id="adminCarModelFile" type="file" accept=".glb,model/gltf-binary">
+        <p class="assetHint">Importa un modelo GLB con materiales y texturas integrados. Se adapta automáticamente al tamaño del vehículo seleccionado y se guarda en este navegador.</p>
+        <p id="adminModelStatus" class="assetHint">No hay modelo personalizado cargado para este auto.</p>
+        <div class="adminActions"><button id="adminRemoveModel" type="button">QUITAR MODELO DEL AUTO</button></div>
+        <hr style="border-color:#ffffff22;margin:14px 0">
+        <label>Fondo personalizado del menú (.PNG / .JPG / .WEBP)</label>
+        <input class="assetInput" id="adminMenuBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <img id="adminBackgroundPreview" class="assetPreview" alt="Vista previa del fondo">
+        <label>Imagen / logo del juego</label>
+        <input class="assetInput" id="adminLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <img id="adminLogoPreview" class="assetPreview" alt="Vista previa del logo">
+        <hr style="border-color:#ffffff22;margin:14px 0">
+        <label>Importar iconos gráficos para los botones del menú</label>
+        <div class="assetHint">Puedes cargar una imagen distinta para cada botón. Se mostrará como textura de fondo del botón, conservando su texto.</div>
+        <label>Icono de carrera</label><input class="assetInput" id="adminIconFile0" type="file" accept="image/png,image/jpeg,image/webp">
+        <label>Icono cooperativo</label><input class="assetInput" id="adminIconFile1" type="file" accept="image/png,image/jpeg,image/webp">
+        <label>Icono contrarreloj</label><input class="assetInput" id="adminIconFile2" type="file" accept="image/png,image/jpeg,image/webp">
+        <label>Icono garaje</label><input class="assetInput" id="adminIconFile3" type="file" accept="image/png,image/jpeg,image/webp">
+        <label>Icono mundos</label><input class="assetInput" id="adminIconFile4" type="file" accept="image/png,image/jpeg,image/webp">
+        <label>Icono creador</label><input class="assetInput" id="adminIconFile5" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="adminActions"><button id="adminRemoveBackground" type="button">QUITAR FONDO</button><button id="adminRemoveLogo" type="button">QUITAR LOGO</button></div>
+        <p class="assetHint">Los modelos 3D se aceptan en GLB (formato recomendado porque puede incluir sus texturas en un solo archivo). Para modelos GLTF separados, conviértelos a GLB desde Blender o un conversor glTF.</p>
+      </section>
+    </div>
+    <div class="adminActions">
+      <button id="adminSaveAll">💾 GUARDAR PERSONALIZACIÓN</button>
+      <button id="adminResetStyle" style="background:#555">RESTABLECER APARIENCIA</button>
+      <button id="closeAdminButton" style="background:#555">CERRAR ADMIN</button>
+    </div>
+    <p id="adminStatus" style="color:#8ff5ff;min-height:20px"></p>
+  </div>
+</div>
+
+<div id="controls">SOLO: A/D · W/S · ESPACIO nitro | COOP: P1 A/D · P2 ←/→ · W/S acelerar · ESPACIO nitro</div>
+<p id="mobileHint" style="position:absolute;bottom:35px;left:0;right:0;text-align:center;z-index:7;display:none">Controles táctiles: jugador 1 a la izquierda · jugador 2 a la derecha</p>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js").then((THREE)=>{
+
+/* ESCENA 3D */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87b8e8);
+scene.fog=new THREE.Fog(0x87b8e8,55,190);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,400);
+camera.position.set(0,7,13);
+camera.lookAt(0,0,-10);
+
+const isTouchDevice=((window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||navigator.maxTouchPoints>0);
+const renderer=new THREE.WebGLRenderer({antialias:!isTouchDevice,powerPreference:'low-power'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,isTouchDevice?1.35:2));
+renderer.shadowMap.enabled=!isTouchDevice;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x526070,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-10,20,10);
+sun.castShadow=!isTouchDevice;
+scene.add(sun);
+
+const mat=(color,roughness=0.65)=>new THREE.MeshStandardMaterial({color,roughness});
+
+/* CARRETERA */
+const road=new THREE.Mesh(new THREE.BoxGeometry(22,0.2,220),mat(0x252a32));
+road.position.set(0,-0.12,-85);
+road.receiveShadow=true;
+scene.add(road);
+
+const grass=new THREE.Mesh(new THREE.BoxGeometry(500,0.15,500),mat(0x337b35));
+grass.position.set(0,-0.3,-100);
+scene.add(grass);
+
+const roadLines=[];
+for(let z=-200;z<20;z+=12){
+  for(const x of [-10,-6,-2,2,6,10]){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.035,5),mat(Math.abs(x)===10?0xffd21c:0xffffff));
+    line.position.set(x,0,z);
+    scene.add(line);
+    roadLines.push(line);
+  }
+}
+
+/* ÁRBOLES */
+const trees=[];
+function createTree(x,z){
+  const tree=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2,7),mat(0x70421e));
+  trunk.position.y=1;
+  tree.add(trunk);
+  const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.5,8),mat(0x14632b));
+  leaves.position.y=3.2;
+  tree.add(leaves);
+  tree.position.set(x,0,z);
+  scene.add(tree);
+  trees.push(tree);
+}
+for(let i=0;i<45;i++){
+  createTree(-15-Math.random()*7,-i*5);
+  createTree(15+Math.random()*7,-i*5);
+}
+
+/* EDIFICIOS */
+const buildings=[];
+function createBuilding(x,z){
+  const g=new THREE.Group();
+  const height=7+Math.random()*15;
+  const base=new THREE.Mesh(new THREE.BoxGeometry(7,height,7),mat([0x536273,0x39495b,0x6b7480][Math.floor(Math.random()*3)]));
+  base.position.y=height/2;
+  g.add(base);
+  for(let y=2;y<height-1;y+=2.4){
+    for(let xx of [-2,0,2]){
+      const win=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.08),new THREE.MeshStandardMaterial({color:0x8ddcff,emissive:0x245577,emissiveIntensity:.3}));
+      win.position.set(xx,y,3.54);
+      g.add(win);
+    }
+  }
+  g.position.set(x,0,z);
+  scene.add(g);
+  buildings.push(g);
+}
+for(let i=0;i<24;i++){
+  createBuilding(-27,-i*10-10);
+  createBuilding(27,-i*10-10);
+}
+
+/* DECORACIÓN DE MUNDOS */
+const worldDecor=[];
+function makeDecorGroup(){
+  const g=new THREE.Group();
+  scene.add(g);
+  worldDecor.push(g);
+  return g;
+}
+
+const offroadDecor=makeDecorGroup();
+for(let i=0;i<32;i++){
+  for(const side of [-1,1]){
+    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1+Math.random()*2,0),mat(0x665b4c));
+    rock.position.set(side*(15+Math.random()*9),.7,-i*9);
+    rock.scale.y=.55+Math.random()*.8;
+    offroadDecor.add(rock);
+  }
+}
+
+const mountainDecor=makeDecorGroup();
+for(let i=0;i<22;i++){
+  for(const side of [-1,1]){
+    const peak=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*5,13+Math.random()*18,5),mat(0x65716e));
+    peak.position.set(side*(24+Math.random()*13),6,-i*14-10);
+    mountainDecor.add(peak);
+    const snow=new THREE.Mesh(new THREE.ConeGeometry(2.2,5,5),mat(0xe8f2f5));
+    snow.position.set(peak.position.x,peak.position.y+peak.geometry.parameters.height*.34,peak.position.z);
+    mountainDecor.add(snow);
+  }
+}
+
+const desertDecor=makeDecorGroup();
+for(let i=0;i<28;i++){
+  for(const side of [-1,1]){
+    const cactus=new THREE.Group();
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,3.5,7),mat(0x28783d));
+    stem.position.y=1.75;
+    cactus.add(stem);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,1.5,7),mat(0x28783d));
+    arm.position.set(.5,1.7,0);
+    arm.rotation.z=-.8;
+    cactus.add(arm);
+    cactus.position.set(side*(17+Math.random()*10),0,-i*12-8);
+    desertDecor.add(cactus);
+  }
+}
+
+const neonDecor=makeDecorGroup();
+for(let i=0;i<18;i++){
+  for(const side of [-1,1]){
+    const tower=new THREE.Mesh(new THREE.BoxGeometry(5,12+Math.random()*18,5),new THREE.MeshStandardMaterial({color:0x171b3e,emissive:0x172c8b,emissiveIntensity:.55}));
+    tower.position.set(side*(23+Math.random()*8),tower.geometry.parameters.height/2,-i*13-10);
+    neonDecor.add(tower);
+  }
+}
+
+/* DATOS DE VEHÍCULOS */
+const rankCaps={F:150,A:220,S:280,SS:340,SSS:400,EX:1200};
+const carShapes=["compact","sport","muscle","super","rally","suv","hyper","future","prototype","classic","formula","drift","electric","track","offroad","coupe","roadster","wedge"];
+const carColors=["#e32636","#00aaff","#ff8800","#eeeeee","#19bb65","#9b45e8","#ffe600","#222222","#ff55a5","#00e5d4","#873cff","#ff3c00"];
+const baseNames=["Compacto","Deportivo","Muscle Car","Supercar","Rally","Futurista","Hypercar","GT Racing","Roadster","Legendario"];
+const fictionalNames=["Shadow X","Phantom GT","Thunder V8","Nebula","Cyber Beast","Night Hunter","Inferno","Apex Zero","Venom R","Dark Phoenix","Solaris","Titan X","Omega Speed","Ghost Rider","Quantum GT","Nova Storm","Dragon X","Vortex","Predator","Eclipse"];
+
+const carCatalog=baseNames.map((name,i)=>({
+  name,price:i===0?0:500+i*900,color:carColors[i],shape:carShapes[i],
+  rank:["F","A","A","S","A","S","SS","S","A","SS"][i],
+  speed:125+i*20,fictional:false
+}));
+
+for(let i=0;i<100;i++){
+  const rank=i<25?"F":i<50?"A":i<72?"S":i<92?"SS":"SSS";
+  carCatalog.push({
+    name:fictionalNames[i%fictionalNames.length]+" "+String(i+1).padStart(2,"0"),
+    price:500+i*450,color:carColors[i%carColors.length],
+    shape:carShapes[i%carShapes.length],rank,
+    speed:rankCaps[rank]-(i%5)*5,fictional:true
+  });
+}
+
+// Nuevo modelo original de clase EX: inspirado en la silueta de un hypercar moderno.
+// Se añade al final para no alterar índices, compras ni mejoras de los 110 autos anteriores.
+carCatalog.push({name:"Apex VXR-EX",price:2500000,color:"#d71935",shape:"exotic",rank:"EX",speed:980,fictional:true,ex:true});
+
+// Hypercars EX adicionales: se agregan al final para conservar los índices,
+// precios, clases, desbloqueos y mejoras de los 111 vehículos ya existentes.
+const exHypercars=[
+  {name:"Koenigsegg Jesko",price:3200000,color:"#f0eee8",shape:"jesko",speed:1080},
+  {name:"Hennessey Venom F5",price:3400000,color:"#d7a72d",shape:"venom",speed:1100},
+  {name:"SSC Tuatara",price:3300000,color:"#c8cbd0",shape:"tuatara",speed:1060},
+  {name:"Porsche 918 Spyder",price:2900000,color:"#18a86b",shape:"918",speed:990},
+  {name:"McLaren P1",price:3000000,color:"#f08b24",shape:"p1",speed:1000},
+  {name:"Pagani Huayra BC",price:3100000,color:"#8f9da9",shape:"huayra",speed:1010},
+  {name:"Saleen S7 Twin Turbo",price:2800000,color:"#2459a6",shape:"saleen",speed:970}
+];
+for(const car of exHypercars)carCatalog.push({...car,rank:"EX",fictional:false,ex:true});
+
+function loadUnlocked(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("er3d_unlocked")||"[0]");
+    return Array.isArray(saved)?[...new Set([0,...saved.filter(n=>Number.isInteger(n)&&n>=0&&n<carCatalog.length)])]:[0];
+  }catch{return [0];}
+}
+
+let credits=Number(localStorage.getItem("er3d_credits"))||0;
+let unlocked=loadUnlocked();
+let selectedCar=0;
+let customColor=carCatalog[0].color;
+let record=Number(localStorage.getItem("er3d_record"))||0;
+let carUpgrades=(()=>{try{return JSON.parse(localStorage.getItem("er3d_upgrades")||"{}")}catch{return {}}})();
+let unlockedWorlds=(()=>{try{return JSON.parse(localStorage.getItem("er3d_worlds")||"[0]")}catch{return [0]}})();
+let selectedWorld=Number(localStorage.getItem("er3d_selected_world"))||0;
+
+function saveProgress(){
+  localStorage.setItem("er3d_credits",credits);
+  localStorage.setItem("er3d_unlocked",JSON.stringify(unlocked));
+  localStorage.setItem("er3d_record",record);
+  localStorage.setItem("er3d_upgrades",JSON.stringify(carUpgrades));
+  localStorage.setItem("er3d_worlds",JSON.stringify(unlockedWorlds));
+  localStorage.setItem("er3d_selected_world",selectedWorld);
+}
+function upgradeLevel(i){return Number(carUpgrades[i]||0)}
+function upgradeCost(i){return 600*(upgradeLevel(i)+1)}
+function effectiveTopSpeed(i){
+  const c=carCatalog[i],bonus=[0,8,16,24,32,40][upgradeLevel(i)];
+  return Math.min(c.speed+bonus,rankCaps[c.rank]);
+}
+
+function carSvg(color,shape){
+  const roofMap={
+    compact:"M39 28 L47 17 L77 17 L91 28",sport:"M34 28 L48 13 L80 13 L96 28",
+    muscle:"M31 28 L43 11 L81 11 L99 28",super:"M35 28 L52 16 L77 16 L94 28",
+    hyper:"M29 29 L48 17 L82 17 L101 29",exotic:"M25 30 L48 16 L82 16 L108 30",
+    rally:"M33 28 L41 9 L85 9 L99 28",suv:"M29 29 L38 8 L88 8 L101 29",
+    future:"M27 29 L50 13 L84 13 L105 29",prototype:"M22 30 L45 18 L87 18 L110 30",
+    classic:"M32 28 L43 13 L80 13 L97 28",formula:"M28 30 L51 20 L79 20 L101 30",
+    drift:"M31 28 L47 12 L80 12 L98 28",electric:"M34 28 L47 15 L83 15 L97 28",
+    track:"M29 29 L49 17 L82 17 L102 29",offroad:"M30 29 L39 8 L88 8 L101 29",
+    coupe:"M34 28 L48 14 L79 14 L96 28",roadster:"M34 29 L48 19 L78 19 L96 29",
+    wedge:"M23 30 L50 19 L88 19 L108 30"
+  };
+  const roof=roofMap[shape]||roofMap.sport;
+  const spoiler=["super","hyper","exotic","future","prototype","formula","drift","track","wedge"].includes(shape)?'<path d="M16 24 L31 24 L34 20 L28 20 M101 20 L112 20 L117 24 L104 24" stroke="#eaf5ff" stroke-width="2" fill="none"/>':'';
+  const accent=shape==="exotic"?'<path d="M12 42 L30 37 L42 40 L91 40 L111 36 L122 42" stroke="#ffbd59" stroke-width="2.5" fill="none"/>':'<path d="M15 39 L34 36 L95 36 L116 40" stroke="#ffffff88" stroke-width="1.4" fill="none"/>';
+  return `<svg viewBox="0 0 130 62" aria-hidden="true"><defs><linearGradient id="paint-${shape}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".28"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="#050a12" stop-opacity=".35"/></linearGradient></defs><path d="M8 39 L17 30 L30 27 ${roof} L108 30 L121 39 L117 49 L12 49 Z" fill="url(#paint-${shape})" stroke="#dce8f5" stroke-width="1.5"/><path d="M48 17 L76 17 L89 28 L39 28 Z" fill="#132a40" stroke="#9fc5df" stroke-width=".8"/><path d="M8 40 L25 40 L28 44 L14 45 Z M104 40 L121 40 L116 45 L103 44 Z" fill="#ff334d"/><path d="M9 35 L24 32 L34 33" stroke="#f7fbff" stroke-width="2" fill="none"/>${accent}${spoiler}<circle cx="31" cy="47" r="9" fill="#080b10" stroke="#9ba8b7" stroke-width="2"/><circle cx="99" cy="47" r="9" fill="#080b10" stroke="#9ba8b7" stroke-width="2"/><circle cx="31" cy="47" r="4" fill="#6c7b8c"/><circle cx="99" cy="47" r="4" fill="#6c7b8c"/></svg>`;
+}
+
+function updateGarage(){
+  document.getElementById("garageCredits").textContent=credits;
+  document.getElementById("creditsHud").textContent=credits;
+  document.getElementById("recordDisplay").textContent=record;
+  const garage=document.getElementById("garage");
+  const exGarage=document.getElementById("exGarage");
+  garage.innerHTML="";exGarage.innerHTML="";
+  carCatalog.forEach((car,i)=>{
+    const target=car.ex?exGarage:garage;
+    const owned=unlocked.includes(i),level=upgradeLevel(i);
+    const div=document.createElement("div");
+    div.className="carOption"+(selectedCar===i?" selected":"");
+    div.innerHTML=`<div class="carIcon">${carSvg(car.color,car.shape)}</div><b>${car.name}</b><p><span class="rankTag">CLASE ${car.rank}</span></p><p>${owned?"Disponible":car.price.toLocaleString("es-DO")+" créditos"}</p><p>Máx. ${effectiveTopSpeed(i).toLocaleString("es-DO")} km/h · Mejora ${level}/5</p>`;
+    const select=document.createElement("button");
+    select.textContent=selectedCar===i?"SELECCIONADO":owned?"SELECCIONAR":"COMPRAR";
+    select.onclick=()=>{
+      if(!owned){
+        if(credits<car.price){document.getElementById("message").textContent="No tienes suficientes créditos.";return;}
+        credits-=car.price;unlocked.push(i);saveProgress();
+      }
+      selectedCar=i;customColor=car.color;
+      document.getElementById("colorPicker").value=customColor;
+      changePlayerCar();
+      document.getElementById("upgradeInfo").textContent=car.name+" · Clase "+car.rank+" · "+effectiveTopSpeed(i)+" km/h";
+      updateGarage();openCarPreview(i);
+    };
+    div.appendChild(select);
+    const preview=document.createElement("button");preview.textContent="VER EN 3D";preview.onclick=()=>openCarPreview(i);div.appendChild(preview);
+    const up=document.createElement("button");up.textContent=level>=5?"MÁXIMO":"MEJORAR · "+upgradeCost(i).toLocaleString("es-DO")+" CR";up.disabled=!owned||level>=5;up.onclick=()=>upgradeCar(i);div.appendChild(up);
+    target.appendChild(div);
+  });
+}
+
+/* CONSTRUCCIÓN DE VEHÍCULOS */
+function createVehicle(options={}){
+  const vehicle=new THREE.Group();
+  const color=options.color||"#e32636",shape=options.shape||"sport";
+  let w=1.8,h=.65,l=3.5,cw=1.35,ch=.7,cl=1.7,wr=.38;
+  if(shape==="compact"){w=1.65;l=2.8;ch=.85;cl=1.5;}
+  if(shape==="muscle"){w=2;l=3.8;h=.8;cw=1.45;ch=.65;}
+  if(["super","hyper","future","prototype","exotic","jesko","venom","tuatara","918","p1","huayra","saleen"].includes(shape)){w=2;l=4;h=.45;cw=1.3;ch=.5;cl=1.5;wr=.42;}
+  if(shape==="exotic"){w=2.18;l=4.55;h=.38;cw=1.22;ch=.43;cl=1.42;wr=.46;}
+  if(shape==="jesko"){w=2.12;l=4.65;h=.36;cw=1.18;ch=.42;cl=1.38;wr=.46;}
+  if(shape==="venom"){w=2.08;l=4.8;h=.34;cw=1.16;ch=.4;cl=1.32;wr=.47;}
+  if(shape==="tuatara"){w=2.04;l=4.7;h=.33;cw=1.14;ch=.39;cl=1.3;wr=.46;}
+  if(shape==="918"){w=2.02;l=4.25;h=.43;cw=1.28;ch=.5;cl=1.52;wr=.44;}
+  if(shape==="p1"){w=2.06;l=4.35;h=.39;cw=1.2;ch=.45;cl=1.4;wr=.45;}
+  if(shape==="huayra"){w=2.1;l=4.3;h=.42;cw=1.25;ch=.47;cl=1.48;wr=.45;}
+  if(shape==="saleen"){w=2.14;l=4.5;h=.4;cw=1.26;ch=.44;cl=1.46;wr=.46;}
+  if(shape==="formula"){w=1.95;l=4.6;h=.34;cw=.92;ch=.34;cl=.95;wr=.45;}
+  if(shape==="drift"){w=2.05;l=3.95;h=.52;cw=1.3;ch=.48;cl=1.4;wr=.43;}
+  if(shape==="electric"){w=1.95;l=4.1;h=.46;cw=1.45;ch=.55;cl=1.8;}
+  if(shape==="track"){w=2.08;l=4.25;h=.4;cw=1.22;ch=.45;cl=1.3;wr=.44;}
+  if(shape==="offroad"){w=2.18;l=3.85;h=.82;cw=1.55;ch=.78;cl=1.65;wr=.5;}
+  if(shape==="coupe"){w=1.88;l=3.65;h=.58;cw=1.3;ch=.5;cl=1.5;}
+  if(shape==="roadster"){w=1.96;l=3.85;h=.5;cw=1.3;ch=.34;cl=1.15;}
+  if(shape==="wedge"){w=2.02;l=4.2;h=.36;cw=1.22;ch=.4;cl=1.35;wr=.43;}
+  if(["rally","suv"].includes(shape)){w=2;l=3.7;h=.85;cw=1.5;ch=.85;wr=.46;}
+
+  const paint=new THREE.MeshStandardMaterial({color,roughness:.25,metalness:.5});
+  const dark=mat(0x10151d,.3),glass=mat(0x173149,.2);
+
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),paint);
+  body.position.y=.65;
+  body.castShadow=true;
+  vehicle.add(body);
+
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.2,l*.3),paint);
+  hood.position.set(0,.95,-l*.3);
+  vehicle.add(hood);
+
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(cw,ch,cl),glass);
+  cabin.position.set(0,1.25,-.15);
+  cabin.castShadow=true;
+  vehicle.add(cabin);
+
+  const bumper=new THREE.Mesh(new THREE.BoxGeometry(w*1.02,.18,.24),dark);
+  bumper.position.set(0,.38,-l/2);
+  vehicle.add(bumper);
+
+  for(const x of [-w*.35,w*.35]){
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.08),mat(0xffffff,.2));
+    lamp.position.set(x,.72,-l/2-.02);
+    vehicle.add(lamp);
+  }
+
+  if(["sport","super","hyper","future","prototype","formula","drift","track","wedge","jesko","venom","tuatara","918","p1","huayra","saleen"].includes(shape)){
+    const spoiler=new THREE.Mesh(new THREE.BoxGeometry(w*1.15,.12,.35),dark);
+    spoiler.position.set(0,1.35,l*.48);
+    vehicle.add(spoiler);
+  }
+
+  // Paquete visual: splitter, parrilla, faldones, espejos, tomas y luces.
+  const exShapes=["exotic","jesko","venom","tuatara","918","p1","huayra","saleen"];
+  const accent=new THREE.MeshStandardMaterial({color:shape==="exotic"?0xffb84d:exShapes.includes(shape)?0xc8d8e8:0x8fa8bf,metalness:.72,roughness:.28});
+  const emissiveLamp=new THREE.MeshStandardMaterial({color:0xeaf8ff,emissive:0x8bdcff,emissiveIntensity:exShapes.includes(shape)?1.45:.8});
+  const splitter=new THREE.Mesh(new THREE.BoxGeometry(w*1.08,.07,.42),dark);splitter.position.set(0,.34,-l*.49);vehicle.add(splitter);
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(w*.34,.16,.035),mat(0x05090f,.5));grille.position.set(0,.48,-l*.505);vehicle.add(grille);
+  for(const x of [-w*.39,w*.39]){
+    const head=new THREE.Mesh(new THREE.BoxGeometry(w*.22,.075,.055),emissiveLamp);head.position.set(x,.76,-l*.505);vehicle.add(head);
+    const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.11,.25),paint);mirror.position.set(x*1.24,1.12,-.05);vehicle.add(mirror);
+    const skirt=new THREE.Mesh(new THREE.BoxGeometry(.12,.16,l*.62),dark);skirt.position.set(x*1.03,.43,0);vehicle.add(skirt);
+    const vent=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.52),accent);vent.position.set(x*1.015,.73,-.15);vehicle.add(vent);
+  }
+  for(let v=0;v<(exShapes.includes(shape)?3:2);v++){
+    const vent=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.34),dark);vent.position.set((v-(shape==="exotic"?1:.5))*.22,.84,-l*.34);vehicle.add(vent);
+  }
+  const rearLight=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.07,.055),new THREE.MeshStandardMaterial({color:0xff233d,emissive:0x8b0018,emissiveIntensity:1.1}));rearLight.position.set(0,.78,l*.505);vehicle.add(rearLight);
+  if(exShapes.includes(shape)){
+    const wing=new THREE.Mesh(new THREE.BoxGeometry(w*1.28,.09,.38),accent);wing.position.set(0,1.42,l*.47);vehicle.add(wing);
+    for(const x of [-w*.42,w*.42]){const support=new THREE.Mesh(new THREE.BoxGeometry(.08,.36,.09),dark);support.position.set(x,1.22,l*.46);vehicle.add(support);}
+    const diffuser=new THREE.Mesh(new THREE.BoxGeometry(w*.82,.16,.28),dark);diffuser.position.set(0,.39,l*.48);vehicle.add(diffuser);
+    for(let n=-2;n<=2;n++){const fin=new THREE.Mesh(new THREE.BoxGeometry(.045,.13,.28),accent);fin.position.set(n*.23,.35,l*.49);vehicle.add(fin);}
+  }
+
+  const wheels=[];
+  for(const x of [-w*.53,w*.53]){
+    for(const z of [-l*.3,l*.3]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(wr,wr,.25,16),dark);
+      wheel.rotation.z=Math.PI/2;
+      wheel.position.set(x,.38,z);
+      vehicle.add(wheel);
+      wheels.push(wheel);
+
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(wr*.5,wr*.5,.27,12),mat(0x9da7b2,.25));
+      rim.rotation.z=Math.PI/2;
+      rim.position.copy(wheel.position);
+      vehicle.add(rim);
+    }
+  }
+  vehicle.userData.wheels=wheels;
+  vehicle.userData.body=body;
+  vehicle.userData.cabin=cabin;
+  vehicle.userData.speedMultiplier=options.speedMultiplier||1;
+  return vehicle;
+}
+
+/* IMPORTACIÓN DE MODELOS 3D DEL ADMIN: GLB autocontenido */
+const importedCarModels=new Map();
+const importedModelNames=new Map();
+let importedMenuBackground="", importedMenuLogo="";
+const importedMenuIcons=new Map();
+function openAssetDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open("ER3D_CREATOR_ASSETS",1);req.onupgradeneeded=()=>req.result.createObjectStore("assets");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function saveAsset(key,value){const db=await openAssetDB();return new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").put(value,key);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function getAsset(key){const db=await openAssetDB();return new Promise((resolve,reject)=>{const req=db.transaction("assets","readonly").objectStore("assets").get(key);req.onsuccess=()=>{db.close();resolve(req.result);};req.onerror=()=>{db.close();reject(req.error);};});}
+async function deleteAsset(key){const db=await openAssetDB();return new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").delete(key);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function parseGLB(buffer){const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");const loader=new GLTFLoader();const gltf=await loader.parseAsync(buffer.slice(0),"");return gltf.scene;}
+function fitImportedModel(model){model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model);const size=box.getSize(new THREE.Vector3());const maxDim=Math.max(size.x,size.y,size.z)||1;const scale=3.8/maxDim;model.scale.setScalar(scale);model.updateMatrixWorld(true);const fitted=new THREE.Box3().setFromObject(model);const center=fitted.getCenter(new THREE.Vector3());model.position.x-=center.x;model.position.z-=center.z;model.position.y-=fitted.min.y;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return model;}
+function applyImportedModelToVehicle(vehicle,index){const template=importedCarModels.get(index);if(!vehicle||!template)return;const clone=template.clone(true);fitImportedModel(clone);while(vehicle.children.length)vehicle.remove(vehicle.children[0]);vehicle.add(clone);vehicle.userData.wheels=[];vehicle.userData.importedModel=true;}
+async function restoreCreatorAssets(){try{for(let i=0;i<carCatalog.length;i++){const data=await getAsset("car:"+i);if(data){const model=await parseGLB(data.buffer);importedCarModels.set(i,model);importedModelNames.set(i,data.name||"Modelo GLB");}}const bg=await getAsset("menu:bg"),logo=await getAsset("menu:logo");if(bg)importedMenuBackground=bg;if(logo)importedMenuLogo=logo;for(let i=0;i<6;i++){const icon=await getAsset("menu:icon:"+i);if(icon)importedMenuIcons.set(i,icon);}applyMenuArtwork();if(importedCarModels.has(selectedCar)){applyImportedModelToVehicle(player,selectedCar);applyImportedModelToVehicle(player2,selectedCar);}}catch(err){console.warn("No se pudieron restaurar algunos recursos del creador",err);}}
+function applyMenuArtwork(){const menu=document.getElementById("menu");if(importedMenuBackground)menu.style.backgroundImage=`linear-gradient(#02050b99,#02050bee),url("${importedMenuBackground}")`;else menu.style.backgroundImage="";const logo=document.getElementById("menuLogo");if(importedMenuLogo){logo.src=importedMenuLogo;logo.style.display="block";}else{logo.removeAttribute("src");logo.style.display="none";}const buttonIds=["startButton","coopButton","timeTrialButton","openGarageButton","openWorldButton","openAdminButton"];buttonIds.forEach((id,i)=>{const button=document.getElementById(id),icon=importedMenuIcons.get(i);button.style.backgroundImage=icon?`linear-gradient(#07142699,#07142699),url("${icon}")`:"";button.style.backgroundSize=icon?"cover":"";button.style.backgroundPosition=icon?"center":"";});}
+
+/* JUGADOR */
+let player=createVehicle({color:customColor,shape:carCatalog[selectedCar].shape});
+player.position.set(0,0,5);
+scene.add(player);
+let player2=createVehicle({color:"#00c8ff",shape:carCatalog[selectedCar].shape});
+player2.position.set(3.5,0,5);
+player2.visible=false;
+scene.add(player2);
+
+function changePlayerCar(){
+  const oldPosition=player.position.clone();
+  const wasVisible=player.visible;
+  scene.remove(player);
+  player=createVehicle({color:customColor,shape:carCatalog[selectedCar].shape,scale:1});
+  player.position.copy(oldPosition);
+  player.visible=wasVisible;
+  scene.add(player);
+  const p2Visible=player2.visible, p2Position=player2.position.clone();
+  scene.remove(player2);
+  player2=createVehicle({color:"#00c8ff",shape:carCatalog[selectedCar].shape});
+  player2.position.copy(p2Position);
+  player2.visible=p2Visible;
+  scene.add(player2);
+  applyImportedModelToVehicle(player,selectedCar);
+  applyImportedModelToVehicle(player2,selectedCar);
+}
+
+/* MEJORAS Y VISTA 3D */
+function upgradeCar(i){
+  const level=upgradeLevel(i);
+  if(level>=5)return;
+  const cost=upgradeCost(i);
+  if(credits<cost){
+    document.getElementById("message").textContent="Te faltan créditos para mejorar.";
+    return;
+  }
+  credits-=cost;
+  carUpgrades[i]=level+1;
+  saveProgress();
+  updateGarage();
+  document.getElementById("upgradeInfo").textContent="Mejora instalada: nivel "+(level+1)+". Aceleración y velocidad mejoradas.";
+}
+
+let previewRenderer=null,previewScene=null,previewCamera=null,previewCar=null,previewAnim=0;
+
+function openCarPreview(i){
+  const overlay=document.getElementById("previewOverlay");
+  overlay.style.display="flex";
+  document.getElementById("previewName").textContent=carCatalog[i].name;
+  document.getElementById("previewStats").textContent="Clase "+carCatalog[i].rank+" · Velocidad máxima "+effectiveTopSpeed(i)+" km/h · Mejora "+upgradeLevel(i)+"/5";
+
+  if(!previewRenderer){
+    const canvas=document.getElementById("previewCanvas");
+    previewScene=new THREE.Scene();
+    previewScene.background=new THREE.Color(0x101c30);
+    previewCamera=new THREE.PerspectiveCamera(45,2,.1,100);
+    previewCamera.position.set(5,3,7);
+    previewCamera.lookAt(0,.7,0);
+    previewRenderer=new THREE.WebGLRenderer({canvas,antialias:true});
+    previewScene.add(new THREE.HemisphereLight(0xffffff,0x333344,2));
+    const dl=new THREE.DirectionalLight(0xffffff,2);
+    dl.position.set(4,8,5);
+    previewScene.add(dl);
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(5,40),mat(0x252d3b));
+    floor.rotation.x=-Math.PI/2;
+    floor.position.y=-.05;
+    previewScene.add(floor);
+  }
+
+  if(previewCar)previewScene.remove(previewCar);
+  previewCar=createVehicle({color:i===selectedCar?customColor:carCatalog[i].color,shape:carCatalog[i].shape});
+  previewScene.add(previewCar);
+  cancelAnimationFrame(previewAnim);
+
+  const render=()=>{
+    if(overlay.style.display==="none")return;
+    previewCar.rotation.y+=.009;
+    const c=previewRenderer.domElement,w=c.clientWidth,h=c.clientHeight;
+    if(c.width!==w*devicePixelRatio||c.height!==h*devicePixelRatio){
+      previewRenderer.setSize(w,h,false);
+      previewCamera.aspect=w/h;
+      previewCamera.updateProjectionMatrix();
+    }
+    previewRenderer.render(previewScene,previewCamera);
+    previewAnim=requestAnimationFrame(render);
+  };
+  render();
+}
+
+document.getElementById("closePreview").onclick=()=>{
+  document.getElementById("previewOverlay").style.display="none";
+  cancelAnimationFrame(previewAnim);
+};
+
+/* MUNDOS */
+const worlds=[
+  {name:"Ciudad",icon:"🌆",unlock:0,sky:0x87b8e8,ground:0x337b35,road:0x252a32,trees:true,buildings:true},
+  {name:"Todo Terreno",icon:"🏜️",unlock:1500,sky:0xd6a45d,ground:0x9a6b32,road:0x6b573d,trees:false,buildings:false},
+  {name:"Montaña",icon:"🏔️",unlock:4000,sky:0x8bb6d8,ground:0x64745a,road:0x555b60,trees:true,buildings:false},
+  {name:"Desierto",icon:"🌵",unlock:7500,sky:0xffc27a,ground:0xc18b43,road:0x92704a,trees:false,buildings:false},
+  {name:"Noche Neon",icon:"🌃",unlock:12000,sky:0x10102f,ground:0x17172b,road:0x171923,trees:false,buildings:true}
+];
+
+function updateWorldUnlocks(){
+  let changed=false;
+  worlds.forEach((w,i)=>{
+    if(distance>=w.unlock&&!unlockedWorlds.includes(i)){
+      unlockedWorlds.push(i);
+      changed=true;
+    }
+  });
+  if(changed)saveProgress();
+}
+
+function updateWorldList(){
+  const list=document.getElementById("worldList");
+  list.innerHTML="";
+  worlds.forEach((w,i)=>{
+    const ok=unlockedWorlds.includes(i);
+    const d=document.createElement("div");
+    d.className="worldOption"+(ok?"":" locked");
+    d.innerHTML=`<h2>${w.icon} ${w.name}</h2><p>${ok?"DESBLOQUEADO":"Desbloquea a "+w.unlock+" m"}</p>`;
+    const b=document.createElement("button");
+    b.textContent=selectedWorld===i?"ACTUAL":"ELEGIR";
+    b.disabled=!ok;
+    b.onclick=()=>{
+      selectedWorld=i;
+      applyWorld();
+      saveProgress();
+      updateWorldList();
+    };
+    d.appendChild(b);
+    list.appendChild(d);
+  });
+}
+
+function applyWorld(){
+  const w=worlds[selectedWorld]||worlds[0];
+  scene.background.setHex(w.sky);
+  scene.fog.color.setHex(w.sky);
+  grass.material.color.setHex(w.ground);
+  road.material.color.setHex(w.road);
+  trees.forEach(t=>t.visible=w.trees);
+  buildings.forEach(b=>b.visible=w.buildings);
+  offroadDecor.visible=selectedWorld===1;
+  mountainDecor.visible=selectedWorld===2;
+  desertDecor.visible=selectedWorld===3;
+  neonDecor.visible=selectedWorld===4;
+}
+
+document.getElementById("openWorldButton").onclick=()=>{
+  updateWorldUnlocks();
+  updateWorldList();
+  document.getElementById("menu").style.display="none";
+  document.getElementById("worldWindow").style.display="flex";
+};
+document.getElementById("closeWorldWindow").onclick=()=>{
+  document.getElementById("worldWindow").style.display="none";
+  document.getElementById("menu").style.display="flex";
+};
+
+/* COLOR PERSONALIZADO */
+document.getElementById("colorPicker").addEventListener("input",e=>{
+  customColor=e.target.value;
+  player.userData.body.material.color.set(customColor);
+});
+
+/* TRÁFICO */
+const trafficTypes=[
+  {name:"Deportivo",color:0x168cff,scale:0.95,speed:0.9},
+  {name:"SUV",color:0x222222,scale:1.2,speed:0.7},
+  {name:"Taxi",color:0xffd500,scale:1,speed:0.85},
+  {name:"Camioneta",color:0x9c5a29,scale:1.1,speed:0.65},
+  {name:"Furgoneta",color:0xffffff,scale:1.2,speed:0.6},
+  {name:"Camión",color:0x2b9b64,scale:1.4,speed:0.5},
+  {name:"Policía",color:0x172d67,scale:1,speed:1.05}
+];
+
+const lanes=[-8,-4,0,4,8];
+let enemies=[];
+
+function spawnEnemy(){
+  const type=trafficTypes[Math.floor(Math.random()*trafficTypes.length)];
+  const enemy=createVehicle({
+    color:"#"+type.color.toString(16).padStart(6,"0"),
+    scale:type.scale,
+    speedMultiplier:type.speed
+  });
+  enemy.position.set(lanes[Math.floor(Math.random()*lanes.length)],0,-115);
+  scene.add(enemy);
+  enemies.push(enemy);
+}
+
+/* MONEDAS */
+let coins=[];
+let coinTimer=0;
+
+function spawnCoin(value){
+  const coin=new THREE.Group();
+  const gold=value===1000?0xffe600:value===20?0x00e5ff:0xffa500;
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.16,20),new THREE.MeshStandardMaterial({
+    color:gold,metalness:0.75,roughness:0.2,emissive:gold,emissiveIntensity:0.15
+  }));
+  disc.rotation.x=Math.PI/2;
+  coin.add(disc);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.06,8,20),mat(0xffffff));
+  coin.add(ring);
+  coin.position.set(lanes[Math.floor(Math.random()*lanes.length)],1,-115);
+  coin.userData.value=value;
+  scene.add(coin);
+  coins.push(coin);
+}
+
+/* COLISIONES */
+function getVehicleBounds(vehicle){
+  const bounds=new THREE.Box3();
+  const bodyBounds=new THREE.Box3().setFromObject(vehicle.userData.body);
+  const cabinBounds=new THREE.Box3().setFromObject(vehicle.userData.cabin);
+  bounds.copy(bodyBounds).union(cabinBounds);
+  return bounds;
+}
+
+/* MÚSICA PERSONALIZADA */
+let audioContext=null;
+let musicEnabled=true;
+let musicTimer=null;
+let musicStep=0;
+let customMusic=null;
+let customMusicUrl=null;
+let masterVolume=.65;
+let engineOsc=null,engineOsc2=null,engineGain=null,engineFilter=null;
+
+document.getElementById("musicFile").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(customMusicUrl)URL.revokeObjectURL(customMusicUrl);
+  customMusicUrl=URL.createObjectURL(file);
+
+  if(!customMusic){
+    customMusic=new Audio();
+    customMusic.loop=true;
+    customMusic.volume=masterVolume;
+  }
+  customMusic.src=customMusicUrl;
+  document.getElementById("musicFileName").textContent="Seleccionada: "+file.name;
+
+  if(musicTimer){
+    clearInterval(musicTimer);
+    musicTimer=null;
+  }
+  if(musicEnabled){
+    customMusic.play().catch(()=>{
+      document.getElementById("musicFileName").textContent="Canción lista. Pulsa Música o Comenzar para reproducirla.";
+    });
+  }
+});
+
+const melody=[392,440,523,440,392,330,392,523,587,523,440,392,330,392,440,523];
+
+function startMusic(){
+  if(!musicEnabled)return;
+  if(customMusic){
+    if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+    customMusic.play().catch(()=>{});
+    return;
+  }
+
+  if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  if(musicTimer)return;
+
+  musicTimer=setInterval(()=>{
+    if(!musicEnabled||!audioContext)return;
+    const now=audioContext.currentTime;
+    const frequency=melody[musicStep%melody.length];
+    const lead=audioContext.createOscillator();
+    const leadGain=audioContext.createGain();
+    lead.type="sawtooth";
+    lead.frequency.setValueAtTime(frequency,now);
+    leadGain.gain.setValueAtTime(0.0001,now);
+    leadGain.gain.exponentialRampToValueAtTime(0.045*masterVolume,now+0.02);
+    leadGain.gain.exponentialRampToValueAtTime(0.0001,now+0.19);
+    lead.connect(leadGain);
+    leadGain.connect(audioContext.destination);
+    lead.start(now);
+    lead.stop(now+0.2);
+
+    if(musicStep%2===0){
+      const bass=audioContext.createOscillator();
+      const bassGain=audioContext.createGain();
+      bass.type="triangle";
+      bass.frequency.setValueAtTime(frequency/2,now);
+      bassGain.gain.setValueAtTime(0.06*masterVolume,now);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001,now+0.22);
+      bass.connect(bassGain);
+      bassGain.connect(audioContext.destination);
+      bass.start(now);
+      bass.stop(now+0.23);
+    }
+    musicStep++;
+  },210);
+}
+
+function toggleMusic(){
+  musicEnabled=!musicEnabled;
+  document.getElementById("musicButton").textContent=musicEnabled?"🔊 Música: ACTIVADA":"🔇 Música: DESACTIVADA";
+  if(musicEnabled)startMusic();
+  else{
+    if(customMusic)customMusic.pause();
+    if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  }
+}
+
+function ensureAudio(){
+  if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+}
+
+function startEngineSound(){
+  ensureAudio();
+  if(engineOsc)return;
+  engineOsc=audioContext.createOscillator();
+  engineOsc2=audioContext.createOscillator();
+  engineFilter=audioContext.createBiquadFilter();
+  engineGain=audioContext.createGain();
+  engineOsc.type="triangle";
+  engineOsc2.type="sine";
+  engineFilter.type="lowpass";
+  engineFilter.frequency.value=650;
+  engineGain.gain.value=0;
+  engineOsc.connect(engineFilter);
+  engineOsc2.connect(engineFilter);
+  engineFilter.connect(engineGain);
+  engineGain.connect(audioContext.destination);
+  engineOsc.start();
+  engineOsc2.start();
+}
+
+function updateEngineSound(){
+  if(!audioContext||!engineOsc||!running)return;
+  const t=audioContext.currentTime;
+  const rpm=75+speed*2.1;
+  engineOsc.frequency.setTargetAtTime(rpm,t,.06);
+  engineOsc2.frequency.setTargetAtTime(rpm*.5,t,.06);
+  engineFilter.frequency.setTargetAtTime(350+speed*4,t,.08);
+  engineGain.gain.setTargetAtTime(masterVolume*(.012+speed/12000),t,.08);
+}
+
+function stopEngineSound(){
+  if(engineGain&&audioContext)engineGain.gain.setTargetAtTime(0,audioContext.currentTime,.12);
+}
+
+document.getElementById("volumeSlider").addEventListener("input",e=>{
+  masterVolume=Number(e.target.value)/100;
+  document.getElementById("volumeValue").textContent=e.target.value+"%";
+  if(customMusic)customMusic.volume=masterVolume;
+  if(engineGain&&audioContext)engineGain.gain.setTargetAtTime(running?masterVolume*(.012+speed/12000):0,audioContext.currentTime,.05);
+});
+
+/* EXPLOSIÓN */
+let explosionParticles=[];
+let explosionActive=false;
+let explosionTime=0;
+let explosionFlash=null;
+let flashTime=0;
+
+function clearExplosion(){
+  explosionParticles.forEach(p=>scene.remove(p.mesh));
+  explosionParticles=[];
+  explosionActive=false;
+  if(explosionFlash){
+    scene.remove(explosionFlash);
+    explosionFlash=null;
+  }
+}
+
+function createExplosion(position){
+  clearExplosion();
+  explosionActive=true;
+  explosionTime=1.6;
+  const colors=[0xff3300,0xff8800,0xffdd00,0xffffff];
+
+  for(let i=0;i<65;i++){
+    const size=0.12+Math.random()*0.25;
+    const particle=new THREE.Mesh(new THREE.SphereGeometry(size,8,8),new THREE.MeshBasicMaterial({
+      color:colors[Math.floor(Math.random()*colors.length)]
+    }));
+    particle.position.copy(position);
+    particle.position.y+=0.7+Math.random()*1.2;
+    scene.add(particle);
+    explosionParticles.push({
+      mesh:particle,
+      velocity:new THREE.Vector3((Math.random()-0.5)*13,Math.random()*10,(Math.random()-0.5)*13),
+      life:0.8+Math.random()*0.7
+    });
+  }
+
+  explosionFlash=new THREE.PointLight(0xff6600,20,18);
+  explosionFlash.position.copy(position);
+  explosionFlash.position.y+=1;
+  scene.add(explosionFlash);
+  flashTime=0.25;
+  player.visible=false;
+}
+
+function updateExplosion(dt){
+  if(!explosionActive)return;
+  explosionTime-=dt;
+  flashTime-=dt;
+
+  if(explosionFlash&&flashTime<=0){
+    scene.remove(explosionFlash);
+    explosionFlash=null;
+  }
+
+  for(let i=explosionParticles.length-1;i>=0;i--){
+    const p=explosionParticles[i];
+    p.velocity.y-=12*dt;
+    p.mesh.position.addScaledVector(p.velocity,dt);
+    p.life-=dt;
+    p.mesh.scale.multiplyScalar(Math.max(0,1-dt*1.5));
+    if(p.life<=0){
+      scene.remove(p.mesh);
+      explosionParticles.splice(i,1);
+    }
+  }
+
+  if(explosionTime<=0){
+    clearExplosion();
+    showGameOver();
+  }
+}
+
+/* CONTROLES */
+const keys={};
+window.addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
+
+/* ESTADO DEL JUEGO */
+let running=false;
+let speed=0;
+let distance=0;
+let score=0;
+let nitro=100;
+let spawnTimer=0;
+let previousTime=0;
+let playerX=0;
+let player2X=3.5;
+let gameMode="solo";
+let paused=false;
+let teamLives=3;
+let raceTime=90;
+let raceTimer=90;
+let hitCooldown1=0,hitCooldown2=0;
+
+function clearObjects(){
+  enemies.forEach(e=>scene.remove(e));
+  coins.forEach(c=>scene.remove(c));
+  enemies=[];
+  coins=[];
+}
+
+/* INICIAR CARRERA */
+function startGame(mode="solo"){
+  clearObjects();
+  clearExplosion();
+  gameMode=mode;
+  paused=false;
+  teamLives=3;
+  raceTimer=90;
+  hitCooldown1=hitCooldown2=0;
+  running=true;
+  speed=100;
+  distance=0;
+  score=0;
+  nitro=100;
+  spawnTimer=0;
+  coinTimer=0;
+  playerX=gameMode==="coop"?-3.5:0;
+  player2X=3.5;
+  player.visible=true;
+  player.position.set(playerX,0,5);
+  player.rotation.set(0,0,0);
+  player2.visible=gameMode==="coop";
+  player2.position.set(player2X,0,5);
+  player2.rotation.set(0,0,0);
+  document.getElementById("modeLabel").textContent=gameMode==="coop"?"COOPERATIVO":gameMode==="time"?"CONTRARRELOJ":"SOLO";
+  document.getElementById("livesLabel").textContent="♥ "+teamLives;
+  document.getElementById("timerDisplay").textContent=gameMode==="time"?"90":"∞";
+  document.getElementById("pauseButton").style.display="block";
+  const touchOn=isTouchDevice||innerWidth<=700;
+  document.getElementById("touchControls").style.display=touchOn?"flex":"none";
+  document.querySelector("#touchControls .p2").style.display=gameMode==="coop"?"flex":"none";
+  document.getElementById("mobileHint").style.display=touchOn&&gameMode==="coop"?"block":"none";
+
+  document.getElementById("menu").style.display="none";
+  document.getElementById("garageWindow").style.display="none";
+  document.getElementById("hud").style.display="flex";
+  document.getElementById("speed").textContent="100";
+  document.getElementById("score").textContent="0";
+  document.getElementById("distance").textContent="0";
+  document.getElementById("nitroBar").style.width="100%";
+  startMusic();
+  startEngineSound();
+  previousTime=performance.now();
+}
+
+/* GAME OVER */
+function gameOver(){
+  if(!running)return;
+  running=false;
+  stopEngineSound();
+  credits+=Math.floor(score/10);
+  if(score>record)record=score;
+  updateWorldUnlocks();
+  saveProgress();
+  updateGarage();
+  document.getElementById("hud").style.display="none";
+  document.getElementById("pauseButton").style.display="none";
+  document.getElementById("touchControls").style.display="none";
+  player2.visible=false;
+  createExplosion(player.position.clone());
+}
+
+function showGameOver(){
+  document.getElementById("menu").style.display="flex";
+  document.getElementById("garageWindow").style.display="none";
+  document.getElementById("menuTitle").textContent="💥 ¡GAME OVER!";
+  document.getElementById("menuDescription").textContent="Puntuación: "+score+" | Distancia: "+Math.floor(distance)+" m | Récord: "+record;
+  document.getElementById("startButton").textContent="VOLVER A JUGAR";
+  document.getElementById("message").textContent="Has ganado "+Math.floor(score/10)+" créditos por tu carrera.";
+  updateGarage();
+}
+
+/* ACTUALIZACIÓN DEL JUEGO */
+function update(dt){
+  if(!running)return;
+
+  const accelerating=keys["w"]||keys["arrowup"];
+  const braking=keys["s"]||keys["arrowdown"];
+  const usingNitro=keys[" "]&&nitro>0;
+
+  const carData=carCatalog[selectedCar];
+  const level=upgradeLevel(selectedCar);
+  const maxSpeed=effectiveTopSpeed(selectedCar);
+  const acceleration=35*(1+level*.13)*(carData.rank==="SSS"?1.18:1);
+
+  if(accelerating)speed=Math.min(speed+acceleration*dt,maxSpeed);
+  else speed=Math.max(speed-8*dt,Math.min(100,maxSpeed*.55));
+
+  if(braking)speed=Math.max(speed-70*dt,45);
+
+  if(usingNitro){
+    const nitroTopSpeed=maxSpeed+50;
+    speed=Math.min(speed+180*dt,nitroTopSpeed);
+    nitro=Math.max(0,nitro-28*dt);
+  }else{
+    nitro=Math.min(100,nitro+9*dt);
+  }
+
+  const worldSpeed=(speed/3.6)*1.6;
+  const terrainPenalty=(selectedWorld===1||selectedWorld===2)?0.90:1;
+  const handling=7*(1+level*.055)*terrainPenalty;
+
+  if(keys["a"])playerX-=handling*dt;
+  if(keys["d"])playerX+=handling*dt;
+  playerX=THREE.MathUtils.clamp(playerX,-8.2,8.2);
+  if(gameMode==="coop"){
+    if(keys["arrowleft"])player2X-=handling*dt;
+    if(keys["arrowright"])player2X+=handling*dt;
+    player2X=THREE.MathUtils.clamp(player2X,-8.2,8.2);
+  }
+
+  const oldX=player.position.x;
+  player.position.x=THREE.MathUtils.lerp(player.position.x,playerX,Math.min(1,12*dt));
+  player.rotation.z=(playerX-oldX)*-0.08;
+  player.userData.wheels.forEach(w=>{w.rotation.x-=worldSpeed*dt*1.5;});
+  if(gameMode==="coop"){
+    const old2=player2.position.x;
+    player2.position.x=THREE.MathUtils.lerp(player2.position.x,player2X,Math.min(1,12*dt));
+    player2.rotation.z=(player2X-old2)*-0.08;
+    player2.userData.wheels.forEach(w=>{w.rotation.x-=worldSpeed*dt*1.5;});
+  }
+  hitCooldown1=Math.max(0,hitCooldown1-dt);
+  hitCooldown2=Math.max(0,hitCooldown2-dt);
+  if(gameMode==="time"){
+    raceTimer=Math.max(0,raceTimer-dt);
+    document.getElementById("timerDisplay").textContent=Math.ceil(raceTimer);
+    if(raceTimer<=0){gameOver();return;}
+  }
+
+  distance+=speed/3.6*dt;
+  updateWorldUnlocks();
+  score+=Math.floor(speed/45*dt);
+
+  document.getElementById("speed").textContent=Math.floor(speed);
+  document.getElementById("distance").textContent=Math.floor(distance);
+  document.getElementById("score").textContent=score;
+  document.getElementById("nitroBar").style.width=nitro+"%";
+  updateEngineSound();
+
+  /* CARRETERA Y PAISAJE */
+  roadLines.forEach(line=>{
+    line.position.z+=worldSpeed*dt;
+    if(line.position.z>15)line.position.z-=216;
+  });
+
+  trees.forEach(tree=>{
+    tree.position.z+=worldSpeed*dt;
+    if(tree.position.z>20)tree.position.z=-210-Math.random()*30;
+  });
+
+  buildings.forEach(building=>{
+    building.position.z+=worldSpeed*dt;
+    if(building.position.z>25)building.position.z=-240-Math.random()*50;
+  });
+
+  worldDecor.forEach(group=>group.children.forEach(obj=>{
+    obj.position.z+=worldSpeed*dt;
+    if(obj.position.z>25)obj.position.z-=390;
+  }));
+
+  /* CÁMARA */
+  const cameraTargetX=gameMode==="coop"?(player.position.x+player2.position.x)*.175:player.position.x*.35;
+  camera.position.x=THREE.MathUtils.lerp(camera.position.x,cameraTargetX,Math.min(1,3*dt));
+  camera.lookAt(cameraTargetX*.85,0,-10);
+
+  /* TRÁFICO */
+  spawnTimer+=dt;
+  if(spawnTimer>1.25){
+    spawnEnemy();
+    spawnTimer=0;
+  }
+
+  const playerBounds=getVehicleBounds(player);
+  const player2Bounds=gameMode==="coop"?getVehicleBounds(player2):null;
+
+  for(let i=enemies.length-1;i>=0;i--){
+    const enemy=enemies[i];
+    enemy.position.z+=worldSpeed*enemy.userData.speedMultiplier*dt;
+    enemy.userData.wheels.forEach(w=>{w.rotation.x-=worldSpeed*dt;});
+    const enemyBounds=getVehicleBounds(enemy);
+    let crashed=false;
+    if(hitCooldown1<=0&&playerBounds.intersectsBox(enemyBounds)){
+      teamLives--;hitCooldown1=1.4;crashed=true;
+      player.visible=false;setTimeout(()=>{if(running)player.visible=true;},180);
+    }else if(gameMode==="coop"&&hitCooldown2<=0&&player2Bounds.intersectsBox(enemyBounds)){
+      teamLives--;hitCooldown2=1.4;crashed=true;
+      player2.visible=false;setTimeout(()=>{if(running&&gameMode==="coop")player2.visible=true;},180);
+    }
+    if(crashed){
+      scene.remove(enemy);enemies.splice(i,1);
+      document.getElementById("livesLabel").textContent="♥ "+teamLives;
+      document.getElementById("message").textContent="¡Choque! Vida de equipo restante: "+teamLives;
+      if(teamLives<=0){gameOver();return;}
+      continue;
+    }
+
+    if(enemy.position.z>20){
+      scene.remove(enemy);
+      enemies.splice(i,1);
+      score+=5;
+    }
+  }
+
+  /* MONEDAS */
+  coinTimer+=dt;
+  if(coinTimer>=1.5){
+    coinTimer=0;
+    if(Math.random()<0.90)spawnCoin(10);
+    if(Math.random()<0.30)spawnCoin(20);
+    if(Math.random()<0.05)spawnCoin(1000);
+  }
+
+  for(let i=coins.length-1;i>=0;i--){
+    const coin=coins[i];
+    coin.position.z+=worldSpeed*dt;
+    coin.rotation.y+=dt*3;
+    const coinBounds=new THREE.Box3().setFromObject(coin);
+
+    if(playerBounds.intersectsBox(coinBounds)||(gameMode==="coop"&&player2Bounds.intersectsBox(coinBounds))){
+      const value=coin.userData.value;
+      credits+=value;
+      saveProgress();
+      updateGarage();
+      document.getElementById("message").textContent="¡Moneda recogida! +"+value+" créditos";
+      scene.remove(coin);
+      coins.splice(i,1);
+      continue;
+    }
+
+    if(coin.position.z>20){
+      scene.remove(coin);
+      coins.splice(i,1);
+    }
+  }
+}
+
+/* BOTONES Y VENTANAS */
+document.getElementById("startButton").addEventListener("click",()=>{
+  document.getElementById("menuTitle").textContent="EXTREME RACING 3D";
+  document.getElementById("menuDescription").textContent="¡Prepárate para la carrera!";
+  document.getElementById("message").textContent="";
+  startGame("solo");
+});
+document.getElementById("coopButton").addEventListener("click",()=>{
+  document.getElementById("message").textContent="COOP local: P1 usa A/D y P2 usa ←/→. ¡Compartan las vidas!";
+  startGame("coop");
+});
+document.getElementById("timeTrialButton").addEventListener("click",()=>{
+  document.getElementById("message").textContent="¡Consigue la mayor puntuación antes de que termine el tiempo!";
+  startGame("time");
+});
+function setPaused(value){
+  if(!running)return;
+  paused=value;
+  if(paused){
+    releaseAllTouchKeys();
+    document.getElementById("touchControls").style.display="none";
+  }else{
+    const touchOn=isTouchDevice||innerWidth<=700;
+    document.getElementById("touchControls").style.display=touchOn?"flex":"none";
+    document.querySelector("#touchControls .p2").style.display=gameMode==="coop"?"flex":"none";
+  }
+  document.getElementById("pauseOverlay").style.display=paused?"flex":"none";
+  document.getElementById("pauseButton").style.display=paused?"none":"block";
+  if(paused)stopEngineSound();else{startEngineSound();previousTime=performance.now();}
+}
+document.getElementById("pauseButton").onclick=()=>setPaused(true);
+document.getElementById("resumeButton").onclick=()=>setPaused(false);
+document.getElementById("quitButton").onclick=()=>{
+  paused=false;running=false;releaseAllTouchKeys();stopEngineSound();
+  document.getElementById("pauseOverlay").style.display="none";
+  document.getElementById("pauseButton").style.display="none";
+  document.getElementById("touchControls").style.display="none";
+  document.getElementById("hud").style.display="none";
+  player2.visible=false;
+  document.getElementById("menu").style.display="flex";
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&running)setPaused(!paused);
+});
+document.querySelectorAll("#touchControls button").forEach(btn=>{
+  const rawKey=btn.dataset.key;
+  const key=rawKey==="space"?" ":rawKey;
+  const down=e=>{e.preventDefault();keys[key]=true;try{btn.setPointerCapture(e.pointerId);}catch{}};
+  const up=e=>{e.preventDefault();keys[key]=false;try{if(btn.hasPointerCapture(e.pointerId))btn.releasePointerCapture(e.pointerId);}catch{}};
+  btn.addEventListener("pointerdown",down,{passive:false});
+  btn.addEventListener("pointerup",up,{passive:false});
+  btn.addEventListener("pointercancel",up,{passive:false});
+  btn.addEventListener("lostpointercapture",up,{passive:false});
+});
+function releaseAllTouchKeys(){["a","d","w","s"," ","arrowleft","arrowright"].forEach(k=>keys[k]=false);}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseAllTouchKeys();});
+window.addEventListener("blur",releaseAllTouchKeys);
+
+document.getElementById("openGarageButton").addEventListener("click",()=>{
+  document.getElementById("menu").style.display="none";
+  document.getElementById("garageWindow").style.display="flex";
+  updateGarage();
+});
+
+document.getElementById("closeGarageButton").addEventListener("click",()=>{
+  document.getElementById("garageWindow").style.display="none";
+  document.getElementById("menu").style.display="flex";
+});
+
+
+// MODO CREADOR / ADMIN
+const adminEl=id=>document.getElementById(id);
+const adminDefaults={title:"EXTREME RACING 3D",description:"¡Prepárate para la carrera!",solo:"COMENZAR CARRERA!",coop:"MODO COOPERATIVO · 2 JUGADORES",time:"CONTRARRELOJ · 90 SEGUNDOS",primary:"#ff4057",accent:"#00e5ff",icons:["🏁","🤝","⏱","🚗","🌍","🛠"]};
+let adminStyle={...adminDefaults};
+try{adminStyle={...adminDefaults,...JSON.parse(localStorage.getItem("er3d_admin_style")||"{}")};}catch{}
+try{const savedCars=JSON.parse(localStorage.getItem("er3d_admin_cars")||"{}");Object.entries(savedCars).forEach(([key,data])=>{const i=Number(key);if(carCatalog[i]&&data)Object.assign(carCatalog[i],data);});}catch{}
+function applyAdminStyle(){
+  adminEl("menuTitle").textContent=adminStyle.title;
+  adminEl("menuDescription").textContent=adminStyle.description;
+  adminEl("startButton").textContent=(adminStyle.icons[0]||"🏁")+" "+adminStyle.solo;
+  adminEl("coopButton").textContent=(adminStyle.icons[1]||"🤝")+" "+adminStyle.coop;
+  adminEl("timeTrialButton").textContent=(adminStyle.icons[2]||"⏱")+" "+adminStyle.time;
+  document.documentElement.style.setProperty("--red",adminStyle.primary);
+  document.documentElement.style.setProperty("--cyan",adminStyle.accent);
+  document.documentElement.style.setProperty("--admin-primary",adminStyle.primary);
+  document.documentElement.style.setProperty("--admin-accent",adminStyle.accent);
+  adminEl("openGarageButton").textContent=adminStyle.icons[3]+" ENTRAR AL GARAJE";
+  adminEl("openWorldButton").textContent=adminStyle.icons[4]+" MUNDOS";
+  adminEl("openAdminButton").textContent=adminStyle.icons[5]+" MODO CREADOR / ADMIN";
+}
+function fillAdminCar(){
+  const i=Number(adminEl("adminCarSelect").value||0),c=carCatalog[i];if(!c)return;
+  adminEl("adminCarName").value=c.name;adminEl("adminCarColor").value=c.color;
+  adminEl("adminCarPrice").value=c.price;adminEl("adminCarSpeed").value=c.speed;
+  adminEl("adminCarRank").value=c.rank;
+  adminEl("adminModelStatus").textContent=importedModelNames.get(i)?"Modelo cargado: "+importedModelNames.get(i):"No hay modelo personalizado cargado para este auto.";
+}
+function openAdmin(){
+  adminEl("adminGameTitle").value=adminStyle.title;adminEl("adminGameDescription").value=adminStyle.description;
+  adminEl("adminSoloText").value=adminStyle.solo;adminEl("adminCoopText").value=adminStyle.coop;adminEl("adminTimeText").value=adminStyle.time;
+  adminEl("adminPrimaryColor").value=adminStyle.primary;adminEl("adminAccentColor").value=adminStyle.accent;
+  ["adminSoloIcon","adminCoopIcon","adminTimeIcon","adminGarageIcon","adminWorldIcon","adminAdminIcon"].forEach((id,i)=>adminEl(id).value=adminStyle.icons[i]||"");
+  adminEl("adminCarSelect").innerHTML=carCatalog.map((c,i)=>`<option value="${i}">${i+1}. ${c.name}</option>`).join("");
+  adminEl("adminCarSelect").value=String(selectedCar);fillAdminCar();
+  adminEl("adminCredits").value=credits;adminEl("adminRecord").value=record;
+  adminEl("adminWindow").style.display="flex";adminEl("adminStatus").textContent="Panel listo. Puedes modificar el juego a tu gusto.";
+}
+adminEl("openAdminButton").addEventListener("click",openAdmin);
+adminEl("closeAdminButton").addEventListener("click",()=>adminEl("adminWindow").style.display="none");
+adminEl("adminCarSelect").addEventListener("change",fillAdminCar);
+adminEl("adminApplyCar").addEventListener("click",()=>{
+  const i=Number(adminEl("adminCarSelect").value),c=carCatalog[i];if(!c)return;
+  c.name=adminEl("adminCarName").value.trim()||c.name;c.color=adminEl("adminCarColor").value;
+  c.price=Math.max(0,Number(adminEl("adminCarPrice").value)||0);
+  c.speed=Math.max(50,Math.min(1200,Number(adminEl("adminCarSpeed").value)||c.speed));
+  c.rank=adminEl("adminCarRank").value;
+  if(i===selectedCar){customColor=c.color;adminEl("colorPicker").value=c.color;changePlayerCar();}
+  updateGarage();adminEl("adminCarSelect").options[i].text=(i+1)+". "+c.name;
+  adminEl("adminStatus").textContent="Vehículo actualizado. Pulsa GUARDAR PERSONALIZACIÓN para conservar los cambios.";
+});
+adminEl("adminGiveAll").addEventListener("click",()=>{unlocked=carCatalog.map((_,i)=>i);credits=Math.max(credits,1000000);saveProgress();updateGarage();adminEl("adminCredits").value=credits;adminEl("adminStatus").textContent="Los "+carCatalog.length+" vehículos están desbloqueados.";});
+adminEl("adminMaxUpgrades").addEventListener("click",()=>{carCatalog.forEach((_,i)=>{if(unlocked.includes(i))carUpgrades[i]=5;});saveProgress();updateGarage();adminEl("adminStatus").textContent="Mejoras al máximo para todos los vehículos desbloqueados.";});
+adminEl("adminAllWorlds").addEventListener("click",()=>{unlockedWorlds=[0,1,2,3,4];saveProgress();updateWorldList();adminEl("adminStatus").textContent="Todos los mundos desbloqueados.";});
+adminEl("adminSaveAll").addEventListener("click",()=>{
+  adminStyle={title:adminEl("adminGameTitle").value.trim()||adminDefaults.title,description:adminEl("adminGameDescription").value,solo:adminEl("adminSoloText").value,coop:adminEl("adminCoopText").value,time:adminEl("adminTimeText").value,primary:adminEl("adminPrimaryColor").value,accent:adminEl("adminAccentColor").value,icons:["adminSoloIcon","adminCoopIcon","adminTimeIcon","adminGarageIcon","adminWorldIcon","adminAdminIcon"].map(id=>adminEl(id).value)};
+  credits=Math.max(0,Number(adminEl("adminCredits").value)||0);record=Math.max(0,Number(adminEl("adminRecord").value)||0);
+  localStorage.setItem("er3d_admin_style",JSON.stringify(adminStyle));localStorage.setItem("er3d_admin_cars",JSON.stringify(Object.fromEntries(carCatalog.map((c,i)=>[i,{name:c.name,color:c.color,price:c.price,speed:c.speed,rank:c.rank}]))));saveProgress();applyAdminStyle();updateGarage();
+  adminEl("adminStatus").textContent="¡Personalización guardada correctamente en este dispositivo!";
+});
+adminEl("adminResetStyle").addEventListener("click",()=>{adminStyle={...adminDefaults,icons:[...adminDefaults.icons]};localStorage.removeItem("er3d_admin_style");applyAdminStyle();openAdmin();adminEl("adminStatus").textContent="Apariencia restablecida. Guarda si deseas confirmar.";});
+// Importar modelos GLB y recursos gráficos elegidos por el usuario.
+adminEl("adminCarModelFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const i=Number(adminEl("adminCarSelect").value||0);adminEl("adminModelStatus").textContent="Cargando modelo 3D...";try{if(!file.name.toLowerCase().endsWith(".glb"))throw new Error("Selecciona un archivo .GLB.");if(file.size>80*1024*1024)throw new Error("El modelo supera 80 MB. Optimízalo antes de importarlo.");const buffer=await file.arrayBuffer();const model=await parseGLB(buffer);importedCarModels.set(i,model);importedModelNames.set(i,file.name);await saveAsset("car:"+i,{buffer,name:file.name});if(i===selectedCar){applyImportedModelToVehicle(player,i);applyImportedModelToVehicle(player2,i);}adminEl("adminModelStatus").textContent="Modelo importado y guardado: "+file.name;adminEl("adminStatus").textContent="Modelo aplicado al vehículo "+(i+1)+". Reinicia la carrera para verlo en todos los contextos.";}catch(err){console.error(err);adminEl("adminModelStatus").textContent="Error al importar: "+(err.message||"archivo no válido");}finally{e.target.value="";}});
+adminEl("adminRemoveModel").addEventListener("click",async()=>{const i=Number(adminEl("adminCarSelect").value||0);importedCarModels.delete(i);importedModelNames.delete(i);await deleteAsset("car:"+i);if(i===selectedCar)changePlayerCar();fillAdminCar();adminEl("adminStatus").textContent="Modelo personalizado eliminado. Se restaurará el auto original.";});
+function readImageFile(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith("image/"))return reject(new Error("Selecciona una imagen válida."));if(file.size>8*1024*1024)return reject(new Error("La imagen debe pesar menos de 8 MB."));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});}
+adminEl("adminMenuBackgroundFile").addEventListener("change",async e=>{try{const data=await readImageFile(e.target.files[0]);importedMenuBackground=data;await saveAsset("menu:bg",data);adminEl("adminBackgroundPreview").src=data;adminEl("adminBackgroundPreview").style.display="block";applyMenuArtwork();adminEl("adminStatus").textContent="Fondo del menú importado y guardado.";}catch(err){adminEl("adminStatus").textContent=err.message;}e.target.value="";});
+adminEl("adminLogoFile").addEventListener("change",async e=>{try{const data=await readImageFile(e.target.files[0]);importedMenuLogo=data;await saveAsset("menu:logo",data);adminEl("adminLogoPreview").src=data;adminEl("adminLogoPreview").style.display="block";applyMenuArtwork();adminEl("adminStatus").textContent="Logo importado y guardado.";}catch(err){adminEl("adminStatus").textContent=err.message;}e.target.value="";});
+adminEl("adminRemoveBackground").addEventListener("click",async()=>{importedMenuBackground="";await deleteAsset("menu:bg");adminEl("adminBackgroundPreview").style.display="none";applyMenuArtwork();});
+adminEl("adminRemoveLogo").addEventListener("click",async()=>{importedMenuLogo="";await deleteAsset("menu:logo");adminEl("adminLogoPreview").style.display="none";applyMenuArtwork();});
+for(let i=0;i<6;i++){adminEl("adminIconFile"+i).addEventListener("change",async e=>{try{const data=await readImageFile(e.target.files[0]);importedMenuIcons.set(i,data);await saveAsset("menu:icon:"+i,data);applyMenuArtwork();adminEl("adminStatus").textContent="Icono gráfico "+(i+1)+" importado y guardado.";}catch(err){adminEl("adminStatus").textContent=err.message;}e.target.value="";});}
+applyAdminStyle();
+restoreCreatorAssets();
+
+document.getElementById("musicButton").addEventListener("click",()=>toggleMusic());
+document.getElementById("enterGameButton").onclick=()=>{
+  document.getElementById("introScreen").style.display="none";
+};
+
+/* TAMAÑO DE PANTALLA */
+function resizeGame(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,isTouchDevice?1.35:2));
+  renderer.setSize(innerWidth,innerHeight);
+  if(running){
+    const touchOn=isTouchDevice||innerWidth<=700;
+    document.getElementById("touchControls").style.display=touchOn&&!paused?"flex":"none";
+    document.querySelector("#touchControls .p2").style.display=gameMode==="coop"?"flex":"none";
+    document.getElementById("mobileHint").style.display=touchOn&&gameMode==="coop"?"block":"none";
+  }
+}
+window.addEventListener("resize",resizeGame,{passive:true});
+window.addEventListener("orientationchange",()=>setTimeout(resizeGame,120),{passive:true});
+
+/* BUCLE PRINCIPAL */
+function animate(time){
+  requestAnimationFrame(animate);
+  const dt=Math.min((time-previousTime)/1000||0,0.05);
+  previousTime=time;
+  if(running&&!paused)update(dt);
+  updateExplosion(dt);
+  renderer.render(scene,camera);
+}
+
+/* INICIAR */
+updateGarage();
+applyWorld();
+player2.visible=false;
+animate(0);
+}).catch((error)=>{
+  console.error("No se pudo cargar Three.js:",error);
+  const panel=document.createElement("div");
+  panel.style.cssText="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#050914;color:white;padding:24px;font-family:Arial,sans-serif;text-align:center";
+  panel.innerHTML='<div style="max-width:620px;background:#101e35;padding:28px;border:1px solid #00e5ff;border-radius:16px"><h1 style="color:#ff4057">NO SE PUDO INICIAR EL JUEGO</h1><p>El motor 3D no pudo descargarse. Conecta el dispositivo a Internet y vuelve a abrir este archivo.</p><p style="color:#a9c5df;font-size:13px">Si el problema continúa, abre el archivo desde Chrome o Edge actualizado.</p><button onclick="location.reload()" style="padding:12px 20px;background:#e93636;color:white;border:0;border-radius:8px">VOLVER A INTENTAR</button></div>';
+  document.body.appendChild(panel);
+});
+</script>
+</body>
+</html>
